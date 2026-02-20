@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GetränkeLAND – Ihr Getränkefachmarkt in Sachsen</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════════════
+     BRAND COLORS – directly from GetränkeLand logo
+     Red:    #CC2200  (main red background)
+     Yellow: #F5C000  (gold stripes)
+     Navy:   #1A2B6B  (text & LAND oval)
+     White:  #FFFFFF
+  ═══════════════════════════════════════════════════ */
+  :root {
+    --red:          #CC2200;
+    --red-dark:     #A81B00;
+    --red-light:    #E03010;
+    --yellow:       #F5C000;
+    --yellow-light: #FFD740;
+    --navy:         #1A2B6B;
+    --navy-mid:     #243580;
+    --navy-light:   #2E4299;
+    --white:        #FFFFFF;
+    --gray-soft:    #F8F9FB;
+    --gray-mid:     #E4E6EA;
+    --text-dark:    #111827;
+    --text-mid:     #374151;
+    --text-muted:   #6B7280;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Barlow', sans-serif;
+    color: var(--text-dark);
+    background: #fff;
+    overflow-x: hidden;
+  }
+
+  /* ── FULL-PAGE FLOATING BUBBLES (DOM-based, always visible) ── */
+  .page-bubble {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9;
+    /* Glassy look: white highlight inside, colored ring outside */
+    background: radial-gradient(circle at 35% 28%,
+      rgba(255,255,255,0.75) 0%,
+      rgba(255,255,255,0.25) 30%,
+      rgba(255,255,255,0.05) 65%,
+      transparent 100%);
+    border: 2px solid rgba(255,255,255,0.45);
+    box-shadow: inset 0 -2px 6px rgba(255,255,255,0.2),
+                0 4px 14px rgba(0,0,0,0.08);
+    animation: page-bub-float linear infinite;
+  }
+  .page-bubble.yellow {
+    background: radial-gradient(circle at 35% 28%,
+      rgba(255,255,255,0.8) 0%,
+      rgba(245,192,0,0.3) 35%,
+      rgba(245,192,0,0.08) 65%,
+      transparent 100%);
+    border: 2px solid rgba(245,192,0,0.55);
+    box-shadow: inset 0 -2px 6px rgba(255,220,50,0.25),
+                0 4px 14px rgba(245,192,0,0.15);
+  }
+  .page-bubble.red {
+    background: radial-gradient(circle at 35% 28%,
+      rgba(255,255,255,0.75) 0%,
+      rgba(220,50,50,0.25) 35%,
+      rgba(204,34,0,0.06) 65%,
+      transparent 100%);
+    border: 2px solid rgba(220,60,60,0.45);
+  }
+
+  @keyframes page-bub-float {
+    0%   { transform: translateY(110vh) translateX(0px) rotate(0deg); opacity: 0; }
+    5%   { opacity: 1; }
+    90%  { opacity: 0.85; }
+    100% { transform: translateY(-15vh) translateX(var(--drift, 30px)) rotate(10deg); opacity: 0; }
+  }
+
+  /* ── HERO BUBBLES – animate upward from drink side ── */
+  .hero-bubbles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    overflow: hidden;
+  }
+  .hb {
+    position: absolute;
+    border-radius: 50%;
+    animation: hb-rise linear infinite;
+  }
+  @keyframes hb-rise {
+    0%   { transform: translateY(0) translateX(0);  opacity: 0; }
+    8%   { opacity: 1; }
+    88%  { opacity: 0.85; }
+    100% { transform: translateY(-540px) translateX(14px); opacity: 0; }
+  }
+
+  /* ── SECTION SCATTERED BUBBLES ── */
+  .sb {
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%,
+      rgba(255,255,255,0.65) 0%,
+      rgba(255,255,255,0.18) 45%,
+      transparent 75%);
+    border: 2px solid rgba(255,255,255,0.35);
+    animation: sb-float ease-in-out infinite alternate;
+  }
+  .sb.on-light {
+    background: radial-gradient(circle at 35% 28%,
+      rgba(255,255,255,0.9) 0%,
+      rgba(204,34,0,0.12) 40%,
+      rgba(204,34,0,0.04) 70%,
+      transparent 100%);
+    border: 2px solid rgba(204,34,0,0.22);
+    box-shadow: 0 2px 10px rgba(204,34,0,0.08);
+  }
+  .sb.on-light.y {
+    background: radial-gradient(circle at 35% 28%,
+      rgba(255,255,255,0.9) 0%,
+      rgba(245,192,0,0.18) 40%,
+      rgba(245,192,0,0.05) 70%,
+      transparent 100%);
+    border: 2px solid rgba(245,192,0,0.3);
+    box-shadow: 0 2px 10px rgba(245,192,0,0.1);
+  }
+  @keyframes sb-float {
+    from { transform: translateY(0px) scale(1);    opacity: 1; }
+    to   { transform: translateY(-16px) scale(1.06); opacity: 0.7; }
+  }
+
+  /* ═══════════════════════════
+     NAVBAR
+  ═══════════════════════════ */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background: var(--navy);
+    border-bottom: 3px solid var(--yellow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 68px;
+    box-shadow: 0 3px 20px rgba(0,0,0,.4);
+  }
+
+  .nav-logo img {
+    height: 46px;
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,.3));
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,.85);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 7px 13px;
+    border-radius: 6px;
+    transition: all .18s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover {
+    color: var(--yellow);
+    background: rgba(255,255,255,.08);
+  }
+
+  .nav-cta {
+    background: var(--red) !important;
+    color: var(--white) !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    padding: 8px 18px !important;
+    box-shadow: 0 3px 12px rgba(204,34,0,.4);
+    transition: filter .2s !important;
+  }
+  .nav-cta:hover { filter: brightness(1.12); background: var(--red) !important; }
+
+  /* ═══════════════════════════
+     HERO
+  ═══════════════════════════ */
+  .hero {
+    position: relative;
+    min-height: 88vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    /* Vivid bright red base – exactly as in screenshot */
+    background: #D42020;
+  }
+
+  /* Real drink photo – right side, hand pouring/holding glass */
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=85');
+    background-size: cover;
+    background-position: center right;
+    opacity: 0.55;
+  }
+
+  /* Gradient overlay:
+     Vivid red fully opaque left → brightens slightly center → photo shows right */
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      rgba(212,32,32,1.00)  0%,
+      rgba(220,35,35,0.96) 20%,
+      rgba(215,30,30,0.82) 38%,
+      rgba(200,28,28,0.55) 56%,
+      rgba(185,22,22,0.22) 74%,
+      rgba(160,15,15,0.04) 88%,
+      transparent           100%
+    );
+    z-index: 2;
+  }
+
+  /* Very faint warm shadow — barely there */
+  .hero-warm-shadow {
+    display: none;
+  }
+
+  /* Yellow stripe top & bottom like logo */
+  .hero-stripe-top,
+  .hero-stripe-bottom {
+    position: absolute;
+    left: 0; right: 0;
+    height: 6px;
+    background: var(--yellow);
+    z-index: 6;
+  }
+  .hero-stripe-top { top: 0; }
+  /* Bottom stripe replaced by white wave */
+  .hero-stripe-bottom { display: none; }
+
+  /* White wave at the bottom of hero (like the screenshot) */
+  .hero-wave {
+    position: absolute;
+    bottom: -2px;
+    left: 0; right: 0;
+    z-index: 5;
+    line-height: 0;
+  }
+  .hero-wave svg {
+    display: block;
+    width: 100%;
+    height: 70px;
+  }
+
+  /* ── GLASS ILLUSTRATION – right side of hero ── */
+  .hero-glass-wrap {
+    position: absolute;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 360px;
+    height: 500px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Soft glow ring behind glass */
+  .glass-glow {
+    position: absolute;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      rgba(255,210,80,.14) 0%,
+      rgba(255,120,30,.07) 45%,
+      transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: g-pulse 3.5s ease-in-out infinite alternate;
+    z-index: 0;
+  }
+  @keyframes g-pulse {
+    from { transform: translate(-50%,-50%) scale(1);    opacity:.6; }
+    to   { transform: translate(-50%,-50%) scale(1.10); opacity:1;  }
+  }
+
+  /* Condensation drops on glass exterior */
+  .glass-drop {
+    position: absolute;
+    border-radius: 50% 50% 60% 60%;
+    background: rgba(255,255,255,.25);
+    animation: drop-slide linear infinite;
+  }
+  @keyframes drop-slide {
+    0%   { transform: translateY(0);  opacity:.8; }
+    100% { transform: translateY(60px); opacity:0; }
+  }
+
+  /* Bubbles INSIDE the glass */
+  .glass-inner-bub {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 28%,
+      rgba(255,255,255,.85),
+      rgba(255,255,255,.3));
+    border: 1px solid rgba(255,255,255,.6);
+    animation: inner-rise linear infinite;
+    z-index: 5;
+  }
+  @keyframes inner-rise {
+    0%   { transform: translateY(0) translateX(0); opacity:0; }
+    6%   { opacity: 1; }
+    92%  { opacity: .9; }
+    100% { transform: translateY(-220px) translateX(var(--dx,4px)); opacity:0; }
+  }
+
+  /* Bubbles OUTSIDE the glass – scattered, floating away */
+  .glass-outer-bub {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%,
+      rgba(255,255,255,.65) 0%,
+      rgba(255,220,120,.25) 45%,
+      rgba(255,255,255,.05) 80%,
+      transparent 100%);
+    border: 1.5px solid rgba(255,255,255,.4);
+    animation: outer-float linear infinite;
+    z-index: 4;
+  }
+  @keyframes outer-float {
+    0%   { opacity:0; transform: translateY(0) translateX(0) scale(1); }
+    7%   { opacity:.95; }
+    88%  { opacity:.55; }
+    100% { opacity:0; transform: translateY(var(--rise,-340px)) translateX(var(--drift,10px)) scale(.28); }
+  }
+
+  /* ── SECTION POSITIONING for absolute bubble children ── */
+  .offers, .services, .finder, .news, .cta-banner, footer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 4;
+    padding: 0 80px;
+    max-width: 700px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(245,192,0,.18);
+    border: 1px solid rgba(245,192,0,.5);
+    color: var(--yellow-light);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 22px;
+    backdrop-filter: blur(6px);
+    animation: fade-up .5s ease both;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: var(--yellow);
+    border-radius: 50%;
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+  .hero h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(52px, 6.5vw, 88px);
+    font-weight: 900;
+    line-height: 1.0;
+    color: var(--white);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    animation: fade-up .55s .1s ease both;
+    text-shadow: 0 3px 20px rgba(0,0,0,.4);
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--yellow);
+  }
+
+  .hero-sub {
+    color: rgba(255,255,255,.75);
+    font-size: 17px;
+    line-height: 1.65;
+    margin: 18px 0 34px;
+    max-width: 500px;
+    animation: fade-up .55s .2s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    animation: fade-up .55s .3s ease both;
+  }
+
+  .btn-yellow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--yellow);
+    color: var(--navy);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    padding: 13px 28px;
+    border-radius: 10px;
+    text-decoration: none;
+    box-shadow: 0 6px 22px rgba(245,192,0,.45), inset 0 1px 0 rgba(255,255,255,.3);
+    transition: transform .2s, box-shadow .2s, filter .2s;
+  }
+  .btn-yellow:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 10px 30px rgba(245,192,0,.55);
+  }
+
+  .btn-red {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--red);
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    padding: 13px 28px;
+    border-radius: 10px;
+    text-decoration: none;
+    box-shadow: 0 6px 22px rgba(204,34,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
+    transition: transform .2s, filter .2s;
+  }
+  .btn-red:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+
+  @keyframes fade-up {
+    from { opacity:0; transform: translateY(22px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ═══════════════════════════
+     STATS BAR
+  ═══════════════════════════ */
+  .stats-bar {
+    position: relative;
+    z-index: 5;
+    background: var(--white);
+    display: flex;
+    justify-content: center;
+    border-bottom: 3px solid var(--yellow);
+    box-shadow: 0 4px 18px rgba(0,0,0,.1);
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 26px 52px;
+    border-right: 1px solid var(--gray-mid);
+    transition: background .2s;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-item:hover { background: var(--gray-soft); }
+
+  .stat-icon {
+    width: 50px; height: 50px;
+    background: var(--red);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(204,34,0,.3);
+  }
+
+  .stat-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--red);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+  }
+
+  /* ═══════════════════════════
+     SECTION COMMON
+  ═══════════════════════════ */
+  section { position: relative; z-index: 1; }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .section-header h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(30px, 4vw, 50px);
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--navy);
+    letter-spacing: .3px;
+    line-height: 1.1;
+  }
+  .section-header h2 em { font-style: normal; color: var(--red); }
+  .section-header p {
+    color: var(--text-muted);
+    font-size: 16px;
+    margin-top: 10px;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+  .section-divider {
+    width: 56px; height: 4px;
+    background: linear-gradient(90deg, var(--red), var(--yellow));
+    border-radius: 2px;
+    margin: 12px auto 0;
+  }
+
+  /* ═══════════════════════════
+     OFFERS
+  ═══════════════════════════ */
+  .offers { padding: 76px 60px; background: var(--gray-soft); }
+
+  .offers-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .offer-card {
+    background: var(--white);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 3px 14px rgba(0,0,0,.07);
+    transition: transform .3s, box-shadow .3s;
+    position: relative;
+    border: 2px solid transparent;
+  }
+  .offer-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 16px 38px rgba(204,34,0,.15);
+    border-color: var(--yellow);
+  }
+
+  .offer-badge {
+    position: absolute;
+    top: 12px; left: 12px;
+    background: var(--red);
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 7px;
+    z-index: 2;
+  }
+
+  .offer-img {
+    width: 100%;
+    height: 175px;
+    background: linear-gradient(145deg, #FFF3E0, #FFF8E1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 68px;
+    border-bottom: 2px solid var(--gray-mid);
+  }
+
+  .offer-body { padding: 18px; }
+  .offer-body h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--navy);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .offer-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+
+  .offer-price { display: flex; align-items: flex-end; gap: 8px; }
+  .price-old {
+    font-size: 13px; color: var(--text-muted);
+    text-decoration: line-through;
+  }
+  .price-new {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 30px; font-weight: 900;
+    color: var(--red); line-height: 1;
+  }
+  .price-unit { font-size: 12px; color: var(--text-muted); margin-bottom: 3px; }
+
+  .offers-more { text-align: center; margin-top: 40px; }
+  .btn-ghost-red {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid var(--red);
+    color: var(--red);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px; font-weight: 700;
+    text-transform: uppercase;
+    padding: 11px 26px;
+    border-radius: 9px;
+    text-decoration: none;
+    transition: all .2s;
+  }
+  .btn-ghost-red:hover { background: var(--red); color: var(--white); }
+
+  /* ═══════════════════════════
+     SERVICES
+  ═══════════════════════════ */
+  .services { padding: 76px 60px; background: var(--white); }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .service-card {
+    background: var(--gray-soft);
+    border-radius: 18px;
+    padding: 30px 22px 26px;
+    text-align: center;
+    border: 2px solid transparent;
+    transition: all .3s;
+    cursor: pointer;
+  }
+  .service-card:hover {
+    border-color: var(--yellow);
+    background: var(--white);
+    transform: translateY(-5px);
+    box-shadow: 0 12px 34px rgba(26,43,107,.1);
+  }
+
+  .service-icon {
+    width: 62px; height: 62px;
+    background: var(--navy);
+    border-radius: 16px;
+    margin: 0 auto 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 5px 16px rgba(26,43,107,.3);
+    transition: transform .3s, background .3s;
+  }
+  .service-card:hover .service-icon {
+    transform: scale(1.1) rotate(-4deg);
+    background: var(--red);
+  }
+
+  .service-card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px; font-weight: 800;
+    text-transform: uppercase;
+    color: var(--navy); margin-bottom: 9px;
+  }
+  .service-card p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+  .service-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--red);
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    margin-top: 13px;
+    transition: gap .2s;
+  }
+  .service-link:hover { gap: 8px; }
+
+  /* ═══════════════════════════
+     STORE FINDER
+     – dark navy bg with photo overlay
+     – left: text + search
+     – right: interactive map placeholder
+  ═══════════════════════════ */
+  .finder {
+    position: relative;
+    overflow: hidden;
+    background: var(--navy);
+  }
+
+  /* Real-photo background */
+  .finder-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1567521464027-f127ff144326?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.12;
+  }
+
+  /* Yellow top stripe */
+  .finder::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: var(--yellow);
+    z-index: 3;
+  }
+
+  /* Warm orange/red glow blob right side */
+  .finder-glow {
+    position: absolute;
+    right: -120px; top: -120px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(204,34,0,.35) 0%, transparent 70%);
+    border-radius: 50%;
+    z-index: 1;
+    animation: glow-pulse 6s ease-in-out infinite alternate;
+  }
+  @keyframes glow-pulse {
+    from { transform: scale(1); opacity:.7; }
+    to   { transform: scale(1.15); opacity:1; }
+  }
+
+  .finder-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+    min-height: 520px;
+  }
+
+  .finder-text {
+    padding: 76px 60px 76px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .finder-label {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--navy);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    align-self: flex-start;
+  }
+
+  .finder-text h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(40px, 4.5vw, 62px);
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--white);
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  .finder-text h2 em { font-style: normal; color: var(--yellow); }
+
+  .finder-text p {
+    color: rgba(255,255,255,.7);
+    font-size: 16px;
+    line-height: 1.65;
+    margin-bottom: 30px;
+    max-width: 440px;
+  }
+
+  /* Search box – yellow-accented */
+  .finder-search-wrap {
+    display: flex;
+    gap: 0;
+    max-width: 420px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(0,0,0,.3);
+    border: 2px solid var(--yellow);
+  }
+
+  .finder-search-wrap input {
+    flex: 1;
+    background: rgba(255,255,255,.08);
+    backdrop-filter: blur(8px);
+    border: none;
+    outline: none;
+    padding: 13px 18px;
+    color: var(--white);
+    font-size: 15px;
+    font-family: 'Barlow', sans-serif;
+  }
+  .finder-search-wrap input::placeholder { color: rgba(255,255,255,.5); }
+
+  .finder-search-wrap button {
+    background: var(--yellow);
+    border: none;
+    color: var(--navy);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    padding: 13px 24px;
+    cursor: pointer;
+    transition: filter .2s;
+  }
+  .finder-search-wrap button:hover { filter: brightness(1.08); }
+
+  /* Mini stats under search */
+  .finder-stats {
+    display: flex;
+    gap: 32px;
+    margin-top: 28px;
+  }
+  .f-stat-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--yellow);
+    line-height: 1;
+  }
+  .f-stat-label {
+    font-size: 12px;
+    color: rgba(255,255,255,.6);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+
+  /* MAP WIDGET – right column */
+  .finder-map-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 0 60px 40px;
+  }
+
+  .map-widget {
+    width: 100%;
+    max-width: 380px;
+    background: rgba(255,255,255,.06);
+    border: 2px solid rgba(245,192,0,.35);
+    border-radius: 22px;
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  }
+
+  .map-header {
+    background: rgba(245,192,0,.15);
+    border-bottom: 1px solid rgba(245,192,0,.25);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .map-header-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--yellow);
+    animation: blink 2s ease-in-out infinite;
+  }
+  .map-header span {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--yellow);
+    letter-spacing: .5px;
+  }
+
+  .map-body {
+    position: relative;
+    height: 280px;
+    background-image: url('https://images.unsplash.com/photo-1569336415962-a4bd9f69c7b3?w=600&q=75');
+    background-size: cover;
+    background-position: center;
+  }
+
+  /* Tinted overlay on map image */
+  .map-body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(26,43,107,.55);
+  }
+
+  /* Grid lines like a real map */
+  .map-body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,192,0,.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,192,0,.08) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .map-pins {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+
+  .map-pin-dot {
+    position: absolute;
+    width: 14px; height: 14px;
+    background: var(--red);
+    border: 2.5px solid var(--white);
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px rgba(204,34,0,.3);
+    transform: translate(-50%, -50%);
+    animation: pin-pulse 2.5s ease-in-out infinite;
+  }
+  .map-pin-dot.yellow {
+    background: var(--yellow);
+    box-shadow: 0 0 0 5px rgba(245,192,0,.3);
+  }
+  @keyframes pin-pulse {
+    0%,100% { box-shadow: 0 0 0 5px rgba(204,34,0,.3); }
+    50%      { box-shadow: 0 0 0 10px rgba(204,34,0,.1); }
+  }
+
+  /* Big central pin */
+  .map-center-pin {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -70%);
+    font-size: 42px;
+    z-index: 4;
+    filter: drop-shadow(0 4px 12px rgba(204,34,0,.7));
+    animation: pin-bounce 2.5s ease-in-out infinite;
+  }
+  @keyframes pin-bounce {
+    0%,100%{ transform: translate(-50%, -70%); }
+    50%    { transform: translate(-50%, -85%); }
+  }
+
+  .map-footer {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-around;
+    border-top: 1px solid rgba(245,192,0,.2);
+  }
+
+  .mf-item { text-align: center; }
+  .mf-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 26px; font-weight: 900;
+    color: var(--yellow);
+    line-height: 1;
+  }
+  .mf-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.55);
+    letter-spacing: .3px;
+  }
+
+  /* ═══════════════════════════
+     NEWS
+  ═══════════════════════════ */
+  .news { padding: 76px 60px; background: var(--gray-soft); }
+
+  .news-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin: 0 auto 38px;
+  }
+
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .news-card {
+    background: var(--white);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,.06);
+    transition: transform .3s, box-shadow .3s;
+    border: 2px solid transparent;
+  }
+  .news-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 36px rgba(26,43,107,.13);
+    border-color: var(--yellow);
+  }
+
+  .news-img {
+    height: 210px;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+  }
+  /* Subtle top gradient so badge stays readable over any photo */
+  .news-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.05) 50%, transparent 100%);
+  }
+
+  .news-tag {
+    position: absolute;
+    top: 14px; left: 14px;
+    background: var(--yellow);
+    color: var(--navy);
+    font-size: 11px; font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    z-index: 2;
+  }
+
+  .news-body { padding: 22px; }
+  .news-date {
+    font-size: 12px; color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .news-body h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px; font-weight: 800;
+    text-transform: uppercase;
+    color: var(--navy);
+    line-height: 1.2; margin-bottom: 9px;
+  }
+  .news-body p { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 15px; }
+  .news-link {
+    color: var(--red);
+    font-weight: 700; font-size: 14px;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: gap .2s;
+  }
+  .news-link:hover { gap: 8px; }
+
+  /* ═══════════════════════════
+     CTA BANNER
+  ═══════════════════════════ */
+  .cta-banner {
+    background: var(--red);
+    padding: 76px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-banner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: var(--yellow);
+  }
+  .cta-banner::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 5px;
+    background: var(--yellow);
+  }
+
+  /* Subtle dot pattern */
+  .cta-banner-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 20% 50%, rgba(0,0,0,.15) 0%, transparent 60%),
+                radial-gradient(circle at 80% 50%, rgba(0,0,0,.1) 0%, transparent 60%);
+  }
+
+  .cta-banner h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .cta-banner p {
+    color: rgba(255,255,255,.85);
+    font-size: 18px;
+    margin-bottom: 34px;
+    position: relative;
+  }
+
+  .btn-white {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--yellow);
+    color: var(--navy);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 15px 36px;
+    border-radius: 11px;
+    text-decoration: none;
+    box-shadow: 0 6px 28px rgba(0,0,0,.2);
+    transition: transform .2s, filter .2s;
+    position: relative;
+  }
+  .btn-white:hover { transform: translateY(-2px); filter: brightness(1.07); }
+
+  /* ═══════════════════════════
+     FOOTER
+  ═══════════════════════════ */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,.7);
+    border-top: 4px solid var(--yellow);
+    padding: 58px 60px 28px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.5fr;
+    gap: 48px;
+    max-width: 1200px;
+    margin: 0 auto 44px;
+  }
+
+  .footer-logo img {
+    height: 52px;
+    margin-bottom: 14px;
+    filter: brightness(0) invert(1);
+  }
+
+  .footer-brand p {
+    font-size: 14px; line-height: 1.7;
+    color: rgba(255,255,255,.55);
+    margin-top: 10px;
+  }
+
+  .footer-social { display: flex; gap: 10px; margin-top: 18px; }
+  .social-btn {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,.1);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; cursor: pointer;
+    transition: background .2s;
+  }
+  .social-btn:hover { background: var(--red); }
+
+  .footer-col h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px; font-weight: 800;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 14px;
+    letter-spacing: .5px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 7px; }
+  .footer-col a {
+    color: rgba(255,255,255,.55);
+    text-decoration: none; font-size: 14px;
+    transition: color .18s;
+  }
+  .footer-col a:hover { color: var(--yellow); }
+
+  .contact-item {
+    display: flex; align-items: flex-start;
+    gap: 7px; font-size: 14px; margin-bottom: 8px;
+    color: rgba(255,255,255,.55);
+  }
+  .contact-item span:first-child { font-size: 15px; margin-top: 1px; flex-shrink:0; }
+
+  .footer-newsletter {
+    display: flex; gap: 0;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(245,192,0,.3);
+    border-radius: 9px; overflow: hidden;
+    margin-top: 12px;
+  }
+  .footer-newsletter input {
+    flex: 1;
+    background: transparent; border: none; outline: none;
+    padding: 11px 14px;
+    color: var(--white); font-size: 13px;
+    font-family: 'Barlow', sans-serif;
+  }
+  .footer-newsletter input::placeholder { color: rgba(255,255,255,.38); }
+  .footer-newsletter button {
+    background: var(--yellow); border: none;
+    color: var(--navy);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; font-weight: 800;
+    text-transform: uppercase;
+    padding: 11px 15px; cursor: pointer;
+    transition: filter .18s;
+  }
+  .footer-newsletter button:hover { filter: brightness(1.08); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.1);
+    padding-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    font-size: 13px;
+    color: rgba(255,255,255,.38);
+  }
+  .footer-bottom a {
+    color: rgba(255,255,255,.38); text-decoration: none; transition: color .18s;
+  }
+  .footer-bottom a:hover { color: var(--yellow); }
+  .footer-links { display: flex; gap: 20px; }
+</style>
+</head>
+<body>
+
+<!-- Animated bubbles behind everything -->
+
+
+<!-- ══════════════════════ NAVBAR ══════════════════════ -->
+<nav>
+  <a href="#" class="nav-logo">
+    <!-- Using actual logo colors in SVG text since we can't embed binary -->
+    <svg width="220" height="50" viewBox="0 0 220 50" xmlns="http://www.w3.org/2000/svg">
+      <!-- Yellow stripes -->
+      <rect x="0" y="0" width="220" height="50" rx="6" fill="#CC2200"/>
+      <rect x="0" y="0" width="220" height="7" rx="3" fill="#F5C000"/>
+      <rect x="0" y="43" width="220" height="7" rx="3" fill="#F5C000"/>
+      <!-- Getränke text -->
+      <text x="10" y="35" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="900" font-style="italic" fill="white" stroke="#1A2B6B" stroke-width="1">Getränke</text>
+      <!-- LAND oval -->
+      <ellipse cx="182" cy="27" rx="34" ry="22" fill="#1A2B6B" stroke="white" stroke-width="2.5"/>
+      <ellipse cx="182" cy="27" rx="29" ry="17" fill="none" stroke="white" stroke-width="1.2"/>
+      <text x="158" y="33" font-family="'Barlow Condensed', sans-serif" font-size="19" font-weight="900" fill="white">LAND</text>
+    </svg>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#">Startseite</a></li>
+    <li><a href="#">Märkte</a></li>
+    <li><a href="#">Angebote</a></li>
+    <li><a href="#">Leihinventar</a></li>
+    <li><a href="#">Karriere</a></li>
+    <li><a href="#">Events</a></li>
+    <li><a href="#">Blog</a></li>
+    <li><a href="#finder" class="nav-cta">📍 Markt finden</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════ HERO ══════════════════════ -->
+<section class="hero">
+  <div class="hero-warm-shadow"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-stripe-top"></div>
+  <div class="hero-stripe-bottom"></div>
+
+  <!-- ── GLASS ILLUSTRATION – right side ── -->
+  <div class="hero-glass-wrap">
+    <div class="glass-glow"></div>
+
+    <!-- SVG Glass shape -->
+    <svg viewBox="0 0 160 320" xmlns="http://www.w3.org/2000/svg"
+         style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:170px;height:auto;z-index:3;filter:drop-shadow(0 8px 40px rgba(0,0,0,.5)) drop-shadow(0 0 60px rgba(255,200,80,.15));">
+      <defs>
+        <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="rgba(255,255,255,.12)"/>
+          <stop offset="30%"  stop-color="rgba(255,255,255,.08)"/>
+          <stop offset="70%"  stop-color="rgba(255,255,255,.18)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,.06)"/>
+        </linearGradient>
+        <linearGradient id="liquidGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="rgba(255,220,80,.35)"/>
+          <stop offset="50%"  stop-color="rgba(255,160,40,.28)"/>
+          <stop offset="100%" stop-color="rgba(220,80,20,.32)"/>
+        </linearGradient>
+        <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="rgba(255,255,255,.7)"/>
+          <stop offset="50%"  stop-color="rgba(255,255,255,.9)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,.5)"/>
+        </linearGradient>
+        <clipPath id="glassClip">
+          <path d="M20,0 L140,0 L118,280 Q80,295 42,280 Z"/>
+        </clipPath>
+      </defs>
+
+      <!-- Liquid fill -->
+      <path d="M22,60 L138,60 L118,280 Q80,295 42,280 Z" fill="url(#liquidGrad)" opacity=".9"/>
+
+      <!-- Liquid surface highlight -->
+      <ellipse cx="80" cy="60" rx="58" ry="8" fill="rgba(255,230,100,.3)"/>
+      <ellipse cx="80" cy="60" rx="42" ry="4" fill="rgba(255,255,255,.2)"/>
+
+      <!-- Glass walls -->
+      <path d="M20,0 L140,0 L118,280 Q80,295 42,280 Z"
+            fill="url(#glassGrad)"
+            stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+
+      <!-- Left highlight streak -->
+      <path d="M28,8 L36,260" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+      <!-- Right subtle highlight -->
+      <path d="M130,8 L122,240" stroke="rgba(255,255,255,.2)" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+
+      <!-- Rim top -->
+      <rect x="18" y="0" width="124" height="6" rx="3" fill="url(#rimGrad)"/>
+
+      <!-- Condensation drops on glass -->
+      <circle cx="35" cy="120" r="2.5" fill="rgba(255,255,255,.5)"/>
+      <circle cx="130" cy="160" r="2"   fill="rgba(255,255,255,.4)"/>
+      <circle cx="28"  cy="190" r="3"   fill="rgba(255,255,255,.45)"/>
+      <circle cx="135" cy="100" r="2"   fill="rgba(255,255,255,.35)"/>
+      <circle cx="40"  cy="230" r="2"   fill="rgba(255,255,255,.4)"/>
+    </svg>
+
+    <!-- Bubbles INSIDE glass – rising through the liquid -->
+    <div class="glass-inner-bub" style="width:7px;height:7px; left:calc(50% - 18px);bottom:80px; --dx:2px;  animation-duration:2.8s;animation-delay:0s;"></div>
+    <div class="glass-inner-bub" style="width:5px;height:5px; left:calc(50% + 10px);bottom:70px; --dx:-3px; animation-duration:2.2s;animation-delay:.6s;"></div>
+    <div class="glass-inner-bub" style="width:9px;height:9px; left:calc(50% - 5px); bottom:75px; --dx:4px;  animation-duration:3.4s;animation-delay:1.1s;"></div>
+    <div class="glass-inner-bub" style="width:6px;height:6px; left:calc(50% + 22px);bottom:65px; --dx:-2px; animation-duration:2.6s;animation-delay:1.8s;"></div>
+    <div class="glass-inner-bub" style="width:4px;height:4px; left:calc(50% - 30px);bottom:72px; --dx:5px;  animation-duration:2s;  animation-delay:.3s;"></div>
+    <div class="glass-inner-bub" style="width:8px;height:8px; left:calc(50%);       bottom:68px; --dx:-4px; animation-duration:3s;  animation-delay:2.4s;"></div>
+    <div class="glass-inner-bub" style="width:5px;height:5px; left:calc(50% + 30px);bottom:80px; --dx:3px;  animation-duration:2.4s;animation-delay:.9s;"></div>
+    <div class="glass-inner-bub" style="width:10px;height:10px;left:calc(50% - 22px);bottom:60px; --dx:-5px; animation-duration:3.8s;animation-delay:1.5s;"></div>
+
+    <!-- Bubbles OUTSIDE glass – escaping and floating outward -->
+    <div class="glass-outer-bub" style="width:26px;height:26px; left:calc(50% + 75px);bottom:200px; --rise:-320px;--drift:35px;  animation-duration:6.5s;animation-delay:0s;"></div>
+    <div class="glass-outer-bub" style="width:18px;height:18px; left:calc(50% + 82px);bottom:170px; --rise:-280px;--drift:20px;  animation-duration:5.2s;animation-delay:1.2s;"></div>
+    <div class="glass-outer-bub" style="width:36px;height:36px; left:calc(50% + 68px);bottom:220px; --rise:-350px;--drift:55px;  animation-duration:8s;  animation-delay:2s;"></div>
+    <div class="glass-outer-bub" style="width:14px;height:14px; left:calc(50% + 90px);bottom:190px; --rise:-260px;--drift:15px;  animation-duration:4.8s;animation-delay:.5s;"></div>
+    <div class="glass-outer-bub" style="width:22px;height:22px; left:calc(50% + 60px);bottom:240px; --rise:-300px;--drift:40px;  animation-duration:7s;  animation-delay:3s;"></div>
+    <div class="glass-outer-bub" style="width:10px;height:10px; left:calc(50% + 95px);bottom:210px; --rise:-240px;--drift:8px;   animation-duration:4s;  animation-delay:1.6s;"></div>
+    <!-- Left side escaping bubbles -->
+    <div class="glass-outer-bub" style="width:20px;height:20px; left:calc(50% - 88px);bottom:200px; --rise:-290px;--drift:-30px; animation-duration:6s;  animation-delay:.8s;"></div>
+    <div class="glass-outer-bub" style="width:12px;height:12px; left:calc(50% - 78px);bottom:175px; --rise:-250px;--drift:-18px; animation-duration:5s;  animation-delay:2.2s;"></div>
+    <div class="glass-outer-bub" style="width:30px;height:30px; left:calc(50% - 95px);bottom:220px; --rise:-330px;--drift:-50px; animation-duration:7.5s;animation-delay:1s;"></div>
+    <div class="glass-outer-bub" style="width:8px; height:8px;  left:calc(50% - 70px);bottom:188px; --rise:-220px;--drift:-10px; animation-duration:4.2s;animation-delay:3.5s;"></div>
+    <!-- Larger background bubbles further out -->
+    <div class="glass-outer-bub" style="width:48px;height:48px; left:calc(50% + 110px);bottom:160px;--rise:-380px;--drift:70px;  animation-duration:10s; animation-delay:4s;  opacity:.4;"></div>
+    <div class="glass-outer-bub" style="width:42px;height:42px; left:calc(50% - 120px);bottom:150px;--rise:-360px;--drift:-65px; animation-duration:9.5s;animation-delay:2.8s;opacity:.35;"></div>
+  </div>
+
+  <!-- Hero animated bubbles (canvas-based, site-wide) -->
+  <div class="hero-bubbles">
+    <div class="hb" style="width:16px;height:16px;right:48%;bottom:10%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),rgba(245,192,0,.15));border:1px solid rgba(255,255,255,.3);animation-duration:6s;animation-delay:0s;"></div>
+    <div class="hb" style="width:10px;height:10px;right:52%;bottom:15%;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.22);animation-duration:4.5s;animation-delay:1.5s;"></div>
+    <div class="hb" style="width:20px;height:20px;right:44%;bottom:8%; background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.38),rgba(245,192,0,.1));border:1px solid rgba(255,255,255,.25);animation-duration:7s;animation-delay:.7s;"></div>
+    <div class="hb" style="width:12px;height:12px;left:10%;bottom:20%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.15);animation-duration:5.5s;animation-delay:2s;"></div>
+    <div class="hb" style="width:8px; height:8px; left:5%; bottom:30%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.12);animation-duration:4s;animation-delay:3s;"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">🍺 Willkommen bei GetränkeLand</div>
+    <h1>Ihr <em>Getränke-</em><br>fachmarkt<br>in Sachsen</h1>
+    <p class="hero-sub">Entdecken Sie unsere riesige Auswahl an regionalen und internationalen Getränken. Wir sind Ihr Partner für Genuss, Feiern und Gastronomie.</p>
+    <div class="hero-actions">
+      <a href="#finder" class="btn-yellow">📍 Markt finden</a>
+      <a href="#offers" class="btn-red">📋 Aktuelle Angebote</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ STATS BAR ══════════════════════ -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-icon">🏪</div>
+    <div>
+      <div class="stat-num">39+</div>
+      <div class="stat-label">Filialen</div>
+    </div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-icon">⭐</div>
+    <div>
+      <div class="stat-num">30+</div>
+      <div class="stat-label">Jahre Erfahrung</div>
+    </div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-icon">🥤</div>
+    <div>
+      <div class="stat-num">2000+</div>
+      <div class="stat-label">Produkte</div>
+    </div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-icon">🕐</div>
+    <div>
+      <div class="stat-num">6</div>
+      <div class="stat-label">Tage geöffnet</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ OFFERS ══════════════════════ -->
+<section class="offers" id="offers">
+  <!-- Visible scattered bubbles on light background -->
+  <div class="sb on-light" style="width:65px;height:65px;top:8%;left:2%;animation-duration:6s;animation-delay:0s;"></div>
+  <div class="sb on-light y" style="width:38px;height:38px;top:18%;left:6%;animation-duration:5s;animation-delay:1s;"></div>
+  <div class="sb on-light" style="width:80px;height:80px;top:50%;right:2%;animation-duration:7s;animation-delay:.5s;"></div>
+  <div class="sb on-light y" style="width:28px;height:28px;top:65%;right:7%;animation-duration:4.5s;animation-delay:2s;"></div>
+  <div class="sb on-light" style="width:50px;height:50px;bottom:10%;left:48%;animation-duration:6.5s;animation-delay:1.5s;"></div>
+  <div class="sb on-light y" style="width:22px;height:22px;bottom:18%;left:15%;animation-duration:5.5s;animation-delay:2.5s;"></div>
+  <div class="section-header">
+    <h2>Aktuelle <em>Angebote</em></h2>
+    <div class="section-divider"></div>
+    <p>Entdecken Sie unsere Top-Angebote der Woche. Gültig bis 31.01.2026.</p>
+  </div>
+
+  <div class="offers-grid">
+    <div class="offer-card">
+      <div class="offer-badge">-27%</div>
+      <div class="offer-img">🍺</div>
+      <div class="offer-body">
+        <h3>Radeberger Pilsner</h3>
+        <div class="offer-sub">Kasten 20×0,5l</div>
+        <div class="offer-price">
+          <span class="price-old">€ 15,00</span>
+          <span class="price-new">€ 10,99</span>
+          <span class="price-unit">zzgl. Pfand</span>
+        </div>
+      </div>
+    </div>
+    <div class="offer-card">
+      <div class="offer-badge">-38%</div>
+      <div class="offer-img">🍻</div>
+      <div class="offer-body">
+        <h3>Freiberger Premium</h3>
+        <div class="offer-sub">Kasten 20×0,5l</div>
+        <div class="offer-price">
+          <span class="price-old">€ 16,00</span>
+          <span class="price-new">€ 9,99</span>
+          <span class="price-unit">zzgl. Pfand</span>
+        </div>
+      </div>
+    </div>
+    <div class="offer-card">
+      <div class="offer-badge">-34%</div>
+      <div class="offer-img">🥤</div>
+      <div class="offer-body">
+        <h3>Coca-Cola</h3>
+        <div class="offer-sub">Kasten 12×1,0l</div>
+        <div class="offer-price">
+          <span class="price-old">€ 19,50</span>
+          <span class="price-new">€ 12,99</span>
+          <span class="price-unit">zzgl. Pfand</span>
+        </div>
+      </div>
+    </div>
+    <div class="offer-card">
+      <div class="offer-badge">-29%</div>
+      <div class="offer-img">💧</div>
+      <div class="offer-body">
+        <h3>Apollinaris Medium</h3>
+        <div class="offer-sub">Kasten 12×1,0l</div>
+        <div class="offer-price">
+          <span class="price-old">€ 12,50</span>
+          <span class="price-new">€ 8,99</span>
+          <span class="price-unit">zzgl. Pfand</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="offers-more">
+    <a href="#" class="btn-ghost-red">Alle Angebote ansehen →</a>
+  </div>
+</section>
+
+<!-- ══════════════════════ SERVICES ══════════════════════ -->
+<section class="services">
+  <!-- Visible scattered bubbles -->
+  <div class="sb on-light" style="width:90px;height:90px;top:8%;right:1%;animation-duration:7s;animation-delay:0s;"></div>
+  <div class="sb on-light y" style="width:42px;height:42px;top:28%;right:5%;animation-duration:5.5s;animation-delay:1.2s;"></div>
+  <div class="sb on-light y" style="width:58px;height:58px;bottom:12%;left:1%;animation-duration:6s;animation-delay:.7s;"></div>
+  <div class="sb on-light" style="width:30px;height:30px;bottom:22%;left:5%;animation-duration:4.5s;animation-delay:2s;"></div>
+  <div class="sb on-light y" style="width:70px;height:70px;top:45%;left:46%;animation-duration:8s;animation-delay:1s;"></div>
+  <div class="sb on-light" style="width:24px;height:24px;top:22%;left:2%;animation-duration:5s;animation-delay:3s;"></div>
+  <div class="section-header">
+    <h2>Unser <em>Service</em> für Sie</h2>
+    <div class="section-divider"></div>
+    <p>Mehr als nur Getränke – wir bieten Ihnen den kompletten Service rund um Ihre Feier.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">🍺</div>
+      <h3>Leihinventar</h3>
+      <p>Von Gläsern bis zur Zapfanlage – alles für Ihre Party.</p>
+      <a href="#" class="service-link">Mehr erfahren →</a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🚚</div>
+      <h3>Lieferservice</h3>
+      <p>Wir bringen Ihre Getränke direkt zu Ihnen nach Hause.</p>
+      <a href="#" class="service-link">Mehr erfahren →</a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🎁</div>
+      <h3>Präsente</h3>
+      <p>Individuelle Geschenkkörbe für jeden Anlass und Geschmack.</p>
+      <a href="#" class="service-link">Mehr erfahren →</a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💬</div>
+      <h3>Beratung</h3>
+      <p>Kompetente Beratung für Ihre Veranstaltungen und Feierlichkeiten.</p>
+      <a href="#" class="service-link">Mehr erfahren →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ STORE FINDER ══════════════════════ -->
+<section class="finder" id="finder">
+  <div class="finder-bg"></div>
+  <div class="finder-glow"></div>
+  <!-- Visible bubbles on dark background – white/gold glassy -->
+  <div class="sb" style="width:90px;height:90px;bottom:8%;left:2%;animation-duration:8s;animation-delay:0s;"></div>
+  <div class="sb" style="width:48px;height:48px;bottom:22%;left:8%;animation-duration:6s;animation-delay:1.5s;"></div>
+  <div class="sb" style="width:32px;height:32px;top:18%;left:42%;animation-duration:5s;animation-delay:.8s;"></div>
+  <div class="sb" style="width:65px;height:65px;top:10%;right:2%;animation-duration:7s;animation-delay:2s;"></div>
+  <div class="sb" style="width:22px;height:22px;top:38%;right:7%;animation-duration:4.5s;animation-delay:1s;"></div>
+  <div class="sb" style="width:38px;height:38px;bottom:35%;left:44%;animation-duration:6.5s;animation-delay:3s;"></div>
+
+  <div class="finder-inner">
+    <!-- LEFT: text + search -->
+    <div class="finder-text">
+      <div class="finder-label">Filialsuche</div>
+      <h2>Finden Sie Ihren<br><em>Markt</em> in<br>der Nähe</h2>
+      <p>Mit über 39 Filialen in Sachsen, Sachsen-Anhalt und Brandenburg sind wir immer in Ihrer Nähe. Nutzen Sie unseren Filialfinder für Öffnungszeiten und aktuelle Angebote.</p>
+
+      <div class="finder-search-wrap">
+        <input type="text" placeholder="PLZ oder Ort eingeben...">
+        <button>Suchen</button>
+      </div>
+
+      <div class="finder-stats">
+        <div>
+          <div class="f-stat-num">39+</div>
+          <div class="f-stat-label">Filialen</div>
+        </div>
+        <div>
+          <div class="f-stat-num">3</div>
+          <div class="f-stat-label">Bundesländer</div>
+        </div>
+        <div>
+          <div class="f-stat-num">6</div>
+          <div class="f-stat-label">Tage/Woche</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: map widget -->
+    <div class="finder-map-col">
+      <div class="map-widget">
+        <div class="map-header">
+          <div class="map-header-dot"></div>
+          <span>Interaktive Karte</span>
+        </div>
+        <div class="map-body">
+          <!-- Pin dots -->
+          <div class="map-pins">
+            <div class="map-pin-dot" style="top:30%;left:35%;"></div>
+            <div class="map-pin-dot yellow" style="top:58%;left:68%;animation-delay:.7s;"></div>
+            <div class="map-pin-dot" style="top:70%;left:42%;animation-delay:1.2s;"></div>
+            <div class="map-pin-dot yellow" style="top:25%;left:60%;animation-delay:.4s;"></div>
+            <div class="map-pin-dot" style="top:50%;left:25%;animation-delay:1.8s;"></div>
+          </div>
+          <div class="map-center-pin">📍</div>
+        </div>
+        <div class="map-footer">
+          <div class="mf-item">
+            <div class="mf-num">39+</div>
+            <div class="mf-label">Filialen</div>
+          </div>
+          <div class="mf-item">
+            <div class="mf-num">3</div>
+            <div class="mf-label">Bundesländer</div>
+          </div>
+          <div class="mf-item">
+            <div class="mf-num">6</div>
+            <div class="mf-label">Tage/Markt</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ NEWS ══════════════════════ -->
+<section class="news">
+  <!-- Visible scattered bubbles on light background -->
+  <div class="sb on-light" style="width:72px;height:72px;top:8%;right:1%;animation-duration:7s;animation-delay:0s;"></div>
+  <div class="sb on-light y" style="width:40px;height:40px;top:20%;right:4%;animation-duration:5.5s;animation-delay:1.5s;"></div>
+  <div class="sb on-light y" style="width:55px;height:55px;bottom:10%;left:1%;animation-duration:6.5s;animation-delay:.6s;"></div>
+  <div class="sb on-light" style="width:28px;height:28px;bottom:18%;left:4%;animation-duration:4.5s;animation-delay:2s;"></div>
+  <div class="sb on-light" style="width:44px;height:44px;top:50%;left:48%;animation-duration:8s;animation-delay:1.2s;"></div>
+  <div class="news-top">
+    <div>
+      <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:42px;font-weight:900;text-transform:uppercase;color:var(--navy);">Neuigkeiten &amp; <span style="color:var(--red);">Rezepte</span></h2>
+      <div style="width:56px;height:4px;background:linear-gradient(90deg,var(--red),var(--yellow));border-radius:2px;margin-top:10px;"></div>
+      <p style="color:var(--text-muted);font-size:15px;margin-top:10px;">Bleiben Sie auf dem Laufenden mit News, leckeren Cocktail-Rezepten und Tipps.</p>
+    </div>
+    <a href="#" class="btn-ghost-red">Alle Beiträge</a>
+  </div>
+
+  <div class="news-grid">
+    <div class="news-card">
+      <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&q=80')">
+        <span class="news-tag">Rezept</span>
+      </div>
+      <div class="news-body">
+        <div class="news-date">📅 15. Jan 2026</div>
+        <h3>Sommerliche Cocktails für Ihre Gartenparty</h3>
+        <p>Erfrischende Drink-Ideen für laue Sommerabende – mit Zutaten direkt aus unserem Markt.</p>
+        <a href="#" class="news-link">Weiterlesen →</a>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1567521464027-f127ff144326?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')">
+        <span class="news-tag">Neu</span>
+      </div>
+      <div class="news-body">
+        <div class="news-date">📅 10. Jan 2026</div>
+        <h3>Neueröffnung in Dresden-Neustadt</h3>
+        <p>Wir freuen uns, unseren neuesten Markt in Dresden zu eröffnen – besuchen Sie uns!</p>
+        <a href="#" class="news-link">Weiterlesen →</a>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=600&q=80')">
+        <span class="news-tag">Tipp</span>
+      </div>
+      <div class="news-body">
+        <div class="news-date">📅 05. Jan 2026</div>
+        <h3>Der richtige Wein zum Spargel</h3>
+        <p>Welcher Wein passt zu welchem Gericht? Unsere Weinexperten verraten die besten Kombinationen.</p>
+        <a href="#" class="news-link">Weiterlesen →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ CTA BANNER ══════════════════════ -->
+<section class="cta-banner">
+  <div class="cta-banner-bg"></div>
+  <!-- Visible white/gold bubbles on red background -->
+  <div class="sb" style="width:110px;height:110px;top:-25px;left:1%;animation-duration:9s;animation-delay:0s;"></div>
+  <div class="sb" style="width:60px;height:60px;bottom:-10px;left:7%;animation-duration:7s;animation-delay:1.2s;"></div>
+  <div class="sb" style="width:80px;height:80px;top:-15px;right:4%;animation-duration:8s;animation-delay:.5s;"></div>
+  <div class="sb" style="width:40px;height:40px;bottom:-5px;right:11%;animation-duration:5.5s;animation-delay:2s;"></div>
+  <div class="sb" style="width:25px;height:25px;top:35%;left:14%;animation-duration:5s;animation-delay:1s;"></div>
+  <div class="sb" style="width:32px;height:32px;top:25%;right:19%;animation-duration:6s;animation-delay:3s;"></div>
+  <div class="sb" style="width:18px;height:18px;top:55%;left:30%;animation-duration:4s;animation-delay:1.8s;"></div>
+  <h2>Besuchen Sie uns noch heute!</h2>
+  <p>Finden Sie Ihren nächsten GetränkeLand Markt und entdecken Sie unsere aktuellen Angebote.</p>
+  <a href="#finder" class="btn-white">📍 Markt in der Nähe finden</a>
+</section>
+
+<!-- ══════════════════════ FOOTER ══════════════════════ -->
+<footer>
+  <!-- Visible white/gold bubbles in footer -->
+  <div class="sb" style="width:85px;height:85px;top:15px;right:1.5%;animation-duration:9s;animation-delay:0s;"></div>
+  <div class="sb" style="width:45px;height:45px;top:35px;right:6%;animation-duration:7s;animation-delay:1.5s;"></div>
+  <div class="sb" style="width:60px;height:60px;bottom:25px;left:0.5%;animation-duration:8s;animation-delay:.8s;"></div>
+  <div class="sb" style="width:30px;height:30px;bottom:45px;left:5%;animation-duration:6s;animation-delay:2s;"></div>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <!-- Logo in footer (inverted) -->
+      <svg width="180" height="42" viewBox="0 0 220 50" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="220" height="50" rx="6" fill="#CC2200"/>
+        <rect x="0" y="0" width="220" height="7" rx="3" fill="#F5C000"/>
+        <rect x="0" y="43" width="220" height="7" rx="3" fill="#F5C000"/>
+        <text x="10" y="35" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="900" font-style="italic" fill="white" stroke="#1A2B6B" stroke-width="1">Getränke</text>
+        <ellipse cx="182" cy="27" rx="34" ry="22" fill="#1A2B6B" stroke="white" stroke-width="2.5"/>
+        <ellipse cx="182" cy="27" rx="29" ry="17" fill="none" stroke="white" stroke-width="1.2"/>
+        <text x="158" y="33" font-family="'Barlow Condensed', sans-serif" font-size="19" font-weight="900" fill="white">LAND</text>
+      </svg>
+      <p>Ihr Getränkefachmarkt in Sachsen. Große Auswahl, regionale Produkte und erstklassiger Service in Ihrer Nähe.</p>
+      <div class="footer-social">
+        <div class="social-btn">📘</div>
+        <div class="social-btn">📸</div>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="#">Marktsuche</a></li>
+        <li><a href="#">Aktuelle Angebote</a></li>
+        <li><a href="#">Leihinventar</a></li>
+        <li><a href="#">Karriere</a></li>
+        <li><a href="#">Veranstaltungen</a></li>
+        <li><a href="#">Magazin &amp; Rezepte</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Kontakt</h4>
+      <div class="contact-item"><span>🏢</span><span>GetränkeLand Handelsrecht GmbH &amp; Co. KG</span></div>
+      <div class="contact-item"><span>📍</span><span>Musterstraße 123, 01234 Dresden</span></div>
+      <div class="contact-item"><span>📞</span><span>+49 (0) 351 456789</span></div>
+      <div class="contact-item"><span>✉️</span><span><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="dab3b4bcb59abdbfaea8bbbfb4b1bfb6bbb4bef7a8b7b7f4bebf">[email&#160;protected]</a></span></div>
+      <div class="contact-item"><span>🕐</span><span>Mo–Sa: 08:00 – 20:00 Uhr</span></div>
+    </div>
+
+    <div class="footer-col">
+      <h4>Newsletter</h4>
+      <p style="font-size:14px;color:rgba(255,255,255,.55);margin-bottom:12px;">Verpassen Sie keine Angebote mehr! Melden Sie sich für unseren Newsletter an.</p>
+      <div class="footer-newsletter">
+        <input type="email" placeholder="Ihre E-Mail-Adresse">
+        <button>Anmelden</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2026 GetränkeLand Handelsrecht GmbH &amp; Co. KG. Alle Rechte vorbehalten.</span>
+    <div class="footer-links">
+      <a href="#">Impressum</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">AGB</a>
+      <a href="#">Kontakt</a>
+    </div>
+  </div>
+</footer>
+
+
+
+<script>
+// ══ PAGE-LEVEL FLOATING BUBBLES – DOM elements, fully visible ══
+// These float up slowly across the entire page on top of all sections
+(function createPageBubbles() {
+  const configs = [
+    // [size, left%, delay, duration, drift, color-class]
+    [44, 3,   0,    14, '40px',  'yellow'],
+    [28, 8,   2,    11, '-25px', ''],
+    [60, 14,  4.5,  17, '30px',  'yellow'],
+    [20, 22,  1,    9,  '20px',  'red'],
+    [36, 30,  6,    13, '-35px', ''],
+    [50, 38,  2.5,  16, '45px',  'yellow'],
+    [22, 46,  8,    10, '-20px', 'red'],
+    [42, 54,  0.5,  15, '30px',  ''],
+    [32, 62,  3.5,  12, '-40px', 'yellow'],
+    [55, 70,  7,    18, '35px',  ''],
+    [18, 78,  1.5,  8,  '-15px', 'red'],
+    [48, 85,  5,    16, '50px',  'yellow'],
+    [26, 91,  9,    11, '-30px', ''],
+    [38, 96,  3,    14, '25px',  'red'],
+    // A few larger decorative ones
+    [80, 5,   10,   22, '60px',  'yellow'],
+    [70, 50,  12,   20, '-55px', ''],
+    [65, 88,  6,    19, '45px',  'yellow'],
+  ];
+
+  configs.forEach(([size, left, delay, dur, drift, colorClass]) => {
+    const el = document.createElement('div');
+    el.className = 'page-bubble' + (colorClass ? ' ' + colorClass : '');
+    el.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${left}%;
+      bottom: -${size}px;
+      --drift: ${drift};
+      animation-duration: ${dur}s;
+      animation-delay: ${delay}s;
+    `;
+    document.body.appendChild(el);
+  });
+})();
+</script>
+
+</body>
+</html>
